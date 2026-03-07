@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   InternalServerErrorException,
+  BadRequestException,
 } from '@nestjs/common';
 import { MenuRepository } from './contract/menu.repository';
 import { CreateMenuDto } from './dto/create-menu.dto';
@@ -23,6 +24,7 @@ export class MenuServiceImpl {
 
       return await this.menuRepo.create({ ...dto, depth });
     } catch (error) {
+      if (error instanceof NotFoundException) throw error;
       throw new InternalServerErrorException(
         error.message || 'Failed to create menu',
       );
@@ -45,6 +47,7 @@ export class MenuServiceImpl {
       if (!menu) throw new NotFoundException('Menu not found');
       return menu;
     } catch (error) {
+      if (error instanceof NotFoundException) throw error;
       throw new InternalServerErrorException(
         error.message || 'Failed to fetch menu',
       );
@@ -86,6 +89,7 @@ export class MenuServiceImpl {
         parent: parentId ? { connect: { id: parentId } } : { disconnect: true },
       });
     } catch (error) {
+      if (error instanceof NotFoundException) throw error;
       throw new InternalServerErrorException(
         error.message || 'Failed to move menu',
       );
@@ -98,6 +102,7 @@ export class MenuServiceImpl {
       if (!menu) throw new NotFoundException('Menu not found');
       return await this.menuRepo.reorder(id, newOrder);
     } catch (error) {
+      if (error instanceof NotFoundException) throw error;
       throw new InternalServerErrorException(
         error.message || 'Failed to reorder menu',
       );

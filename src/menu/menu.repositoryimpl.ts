@@ -14,16 +14,30 @@ export class MenuRepositoryImpl implements MenuRepository {
   async findAll() {
     return this.prisma.menu.findMany({
       orderBy: { order: 'asc' },
+      include: {
+        parent: {
+          select: {
+            name: true,
+          },
+        },
+      },
     });
   }
 
-  findById(id: string) {
+  async findById(id: string) {
     return this.prisma.menu.findUnique({
       where: { id },
+      include: {
+        parent: {
+          select: {
+            name: true,
+          },
+        },
+      },
     });
   }
 
-  update(id: string, data: Prisma.MenuUpdateInput) {
+  async update(id: string, data: Prisma.MenuUpdateInput) {
     return this.prisma.menu.update({
       where: { id },
       data,
