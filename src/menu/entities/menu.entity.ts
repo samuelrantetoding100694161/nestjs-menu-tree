@@ -4,6 +4,4 @@ export class MenuEntity {
   parentId?: string;
   depth: number;
   order: number;
-  createdAt: Date;
-  updatedAt: Date;
 }

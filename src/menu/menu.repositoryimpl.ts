@@ -7,7 +7,7 @@ import { Menu, Prisma } from '@prisma/client';
 export class MenuRepositoryImpl implements MenuRepository {
   constructor(private prisma: PrismaService) {}
 
-  async create(data: any) {
+  async create(data: Prisma.MenuCreateInput) {
     return this.prisma.menu.create({ data });
   }
 
@@ -23,7 +23,7 @@ export class MenuRepositoryImpl implements MenuRepository {
     });
   }
 
-  update(id: string, data: any) {
+  update(id: string, data: Prisma.MenuUpdateInput) {
     return this.prisma.menu.update({
       where: { id },
       data,

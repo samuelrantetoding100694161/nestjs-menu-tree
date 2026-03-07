@@ -1,73 +1,106 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { MenuRepository } from './contract/menu.repository';
 import { CreateMenuDto } from './dto/create-menu.dto';
+import { UpdateMenuDto } from './dto/update-menu.dto';
 
 @Injectable()
 export class MenuServiceImpl {
   constructor(private readonly menuRepo: MenuRepository) {}
 
   async create(dto: CreateMenuDto) {
-    let depth = 1;
+    try {
+      let depth = 1;
 
-    if (dto.parentId) {
-      const parent = await this.menuRepo.findById(dto.parentId);
+      if (dto.parentId) {
+        const parent = await this.menuRepo.findById(dto.parentId);
+        if (!parent) throw new NotFoundException('Parent menu not found');
+        depth = parent.depth + 1;
+      }
 
-      if (!parent) throw new NotFoundException('Parent menu not found');
-
-      depth = parent.depth + 1;
+      return await this.menuRepo.create({ ...dto, depth });
+    } catch (error) {
+      throw new InternalServerErrorException(
+        error.message || 'Failed to create menu',
+      );
     }
-
-    return this.menuRepo.create({
-      ...dto,
-      depth,
-    });
   }
 
-  findAll() {
-    return this.menuRepo.findAll();
+  async findAll() {
+    try {
+      return await this.menuRepo.findAll();
+    } catch (error) {
+      throw new InternalServerErrorException(
+        error.message || 'Failed to fetch menus',
+      );
+    }
   }
 
   async findOne(id: string) {
-    const menu = await this.menuRepo.findById(id);
-
-    if (!menu) throw new NotFoundException('Menu not found');
-
-    return menu;
+    try {
+      const menu = await this.menuRepo.findById(id);
+      if (!menu) throw new NotFoundException('Menu not found');
+      return menu;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        error.message || 'Failed to fetch menu',
+      );
+    }
   }
 
-  update(id: string, dto: any) {
-    return this.menuRepo.update(id, dto);
+  async update(id: string, dto: UpdateMenuDto) {
+    try {
+      return await this.menuRepo.update(id, dto);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        error.message || 'Failed to update menu',
+      );
+    }
   }
 
-  remove(id: string) {
-    return this.menuRepo.delete(id);
+  async remove(id: string) {
+    try {
+      return await this.menuRepo.delete(id);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        error.message || 'Failed to delete menu',
+      );
+    }
   }
 
   async move(id: string, parentId?: string) {
-    let depth = 0;
+    try {
+      let depth = 0;
 
-    if (parentId) {
-      const parent = await this.menuRepo.findById(parentId);
-
-      if (!parent) {
-        throw new NotFoundException('Parent menu not found');
+      if (parentId) {
+        const parent = await this.menuRepo.findById(parentId);
+        if (!parent) throw new NotFoundException('Parent menu not found');
+        depth = parent.depth + 1;
       }
 
-      depth = parent.depth + 1;
+      return await this.menuRepo.move(id, {
+        depth,
+        parent: parentId ? { connect: { id: parentId } } : { disconnect: true },
+      });
+    } catch (error) {
+      throw new InternalServerErrorException(
+        error.message || 'Failed to move menu',
+      );
     }
-
-    return this.menuRepo.move(id, {
-      depth,
-      parent: parentId ? { connect: { id: parentId } } : { disconnect: true },
-    });
   }
+
   async reorder(id: string, newOrder: number) {
-    const menu = await this.menuRepo.findById(id);
-
-    if (!menu) {
-      throw new NotFoundException('Menu not found');
+    try {
+      const menu = await this.menuRepo.findById(id);
+      if (!menu) throw new NotFoundException('Menu not found');
+      return await this.menuRepo.reorder(id, newOrder);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        error.message || 'Failed to reorder menu',
+      );
     }
-
-    return this.menuRepo.reorder(id, newOrder);
   }
 }

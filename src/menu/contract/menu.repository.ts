@@ -4,13 +4,13 @@ import { UpdateMenuDto } from '../dto/update-menu.dto';
 import { Menu, Prisma } from '@prisma/client';
 
 export abstract class MenuRepository {
-  abstract create(data: any): Promise<Menu>;
+  abstract create(data: Prisma.MenuCreateInput): Promise<Menu>;
 
   abstract findAll(): Promise<Menu[]>;
 
   abstract findById(id: string): Promise<Menu | null>;
 
-  abstract update(id: string, data: UpdateMenuDto): Promise<Menu>;
+  abstract update(id: string, data: Prisma.MenuUpdateInput): Promise<Menu>;
 
   abstract delete(id: string): Promise<void>;
 
