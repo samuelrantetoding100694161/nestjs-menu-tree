@@ -74,13 +74,30 @@ export class MenuServiceImpl {
     }
   }
 
-  async move(id: string, parentId?: string) {
+  async move(id: string, parentId?: string | null) {
     try {
+      const menu = await this.menuRepo.findById(id);
+      if (!menu) {
+        throw new NotFoundException('Menu not found');
+      }
+
+      if (parentId && parentId === id) {
+        throw new BadRequestException('Menu cannot be its own parent');
+      }
+
+      if ((menu.parentId || null) === (parentId || null)) {
+        return menu;
+      }
+
       let depth = 0;
 
       if (parentId) {
         const parent = await this.menuRepo.findById(parentId);
-        if (!parent) throw new NotFoundException('Parent menu not found');
+
+        if (!parent) {
+          throw new NotFoundException('Parent menu not found');
+        }
+
         depth = parent.depth + 1;
       }
 
@@ -89,7 +106,13 @@ export class MenuServiceImpl {
         parent: parentId ? { connect: { id: parentId } } : { disconnect: true },
       });
     } catch (error) {
-      if (error instanceof NotFoundException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+
       throw new InternalServerErrorException(
         error.message || 'Failed to move menu',
       );
