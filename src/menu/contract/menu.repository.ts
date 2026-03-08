@@ -17,4 +17,6 @@ export abstract class MenuRepository {
   abstract move(id: string, data: Prisma.MenuUpdateInput): Promise<Menu>;
 
   abstract reorder(id: string, order: number): Promise<Menu>;
+
+  abstract findByParentId(parentId: string | null): Promise<Menu[]>;
 }

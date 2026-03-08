@@ -15,14 +15,30 @@ export class MenuServiceImpl {
   async create(dto: CreateMenuDto) {
     try {
       let depth = 1;
+      let order = 0;
 
       if (dto.parentId) {
+        // find parent menu
         const parent = await this.menuRepo.findById(dto.parentId);
         if (!parent) throw new NotFoundException('Parent menu not found');
         depth = parent.depth + 1;
+
+        // find current max order among siblings
+        const siblings = await this.menuRepo.findByParentId(dto.parentId);
+        order =
+          siblings.length > 0
+            ? Math.max(...siblings.map((m) => m.order ?? 0)) + 1
+            : 0;
+      } else {
+        // root menu: check all menus with null parentId
+        const rootMenus = await this.menuRepo.findByParentId(null);
+        order =
+          rootMenus.length > 0
+            ? Math.max(...rootMenus.map((m) => m.order ?? 0)) + 1
+            : 0;
       }
 
-      return await this.menuRepo.create({ ...dto, depth });
+      return await this.menuRepo.create({ ...dto, depth, order });
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
       throw new InternalServerErrorException(

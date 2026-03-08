@@ -63,4 +63,11 @@ export class MenuRepositoryImpl implements MenuRepository {
       data: { order },
     });
   }
+
+  async findByParentId(parentId: string | null): Promise<Menu[]> {
+    return this.prisma.menu.findMany({
+      where: { parentId },
+      orderBy: { order: 'asc' }, // optional, sorts by order
+    });
+  }
 }
